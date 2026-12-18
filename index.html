@@ -1,0 +1,759 @@
+      --card: #ffffff;
+      --ink: #182032;
+      --muted: #5a657d;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --warn-bg: #fff7ed;
+      --warn-border: #fb923c;
+      --warn-ink: #9a3412;
+      --ok-bg: #ecfdf5;
+      --ok-border: #34d399;
+      --ok-ink: #065f46;
+      --border: #dde3ef;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .alerts { display: grid; gap: 8px; }
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-left: 4px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+    .alert.ok {
+      border-left-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: #f8faff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+
+    .goal-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .goal-row input { width: 95px; }
+
+    .progress-wrap {
+      background: #e5eaf5;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .small { font-size: 0.84rem; color: var(--muted); }
+
+    .chart {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 62px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .bar-track {
+      background: #edf1f8;
+      border-radius: 6px;
+      height: 14px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      background: #3b82f6;
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.94rem;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary {
+      background: #e8edf7;
+      color: var(--ink);
+    }
+    button.danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .error {
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .history { display: grid; gap: 8px; }
+    .entry {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .entry-main { display: grid; gap: 2px; }
+    .entry-title { font-weight: 700; font-size: 0.96rem; }
+    .entry-meta { font-size: 0.83rem; color: var(--muted); }
+    .entry-actions { display: flex; gap: 6px; }
+    .entry-actions button { padding: 6px 10px; font-size: 0.82rem; }
+
+    .timer-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .timer-display {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>StudySprint — Smart Study Planner</h1>
+        <p>Track daily study logs, spot neglected subjects, and hit your 7-day target.</p>
+      </div>
+      <button type="button" class="secondary" id="resetSampleBtn">Reset Sample Data</button>
+    </header>
+
+    <section class="card" aria-label="Smart Alerts">
+      <h2>Smart Alerts</h2>
+      <div class="alerts" id="alertsBox"></div>
+    </section>
+
+    <section class="card" aria-label="Dashboard">
+      <h2>Weekly Dashboard (Last 7 Days)</h2>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Last 7 Days</div>
+          <div class="stat-val" id="totalHoursVal">0 hrs</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Weekly Goal</div>
+          <div class="stat-val" id="goalDisplayVal">10 hrs</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Weakest Subject</div>
+          <div class="stat-val" id="weakestSubjectVal">—</div>
+        </div>
+      </div>
+
+      <div class="goal-row">
+        <label for="goalInput" style="display:inline-flex;align-items:center;gap:6px;">
+          Weekly target (hours):
+          <input type="number" id="goalInput" min="1" max="100" step="0.5" value="10" />
+        </label>
+        <button type="button" id="saveGoalBtn">Update Goal</button>
+      </div>
+      <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressRole">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="small" id="progressText">0% of weekly goal completed</div>
+
+      <div class="chart" id="subjectChart"></div>
+    </section>
+
+    <section class="card" aria-label="Add or Edit Study Session">
+      <h2 id="formHeading">Log Study Session</h2>
+      <form id="studyForm" novalidate>
+        <div class="grid-form">
+          <label>
+            Date (YYYY-MM-DD)
+            <input type="text" id="dateInput" placeholder="2026-12-18" inputmode="numeric" required />
+          </label>
+          <label>
+            Subject
+            <input type="text" id="subjectInput" placeholder="e.g. Maths" required />
+          </label>
+          <label>
+            Topic (optional)
+            <input type="text" id="topicInput" placeholder="e.g. Algebra" />
+          </label>
+          <label>
+            Minutes studied
+            <input type="number" id="minutesInput" min="1" step="1" placeholder="45" required />
+          </label>
+          <label>
+            Confidence (1 to 5)
+            <input type="number" id="confidenceInput" min="1" max="5" step="1" placeholder="3" required />
+          </label>
+        </div>
+        <div class="error" id="formError" role="alert"></div>
+        <div class="btn-row">
+          <button type="submit" id="submitBtn">Add Entry</button>
+          <button type="button" class="secondary" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Focus Timer Bonus">
+      <h2>Bonus: Quick Focus Timer</h2>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" id="timerStartBtn">Start</button>
+          <button type="button" class="secondary" id="timerResetBtn">Reset 25m</button>
+          <button type="button" class="secondary" id="timerUseBtn">Use Elapsed Mins</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Saved Study History">
+      <h2>Saved History (Newest First)</h2>
+      <div class="filters">
+        <select id="filterSubject" aria-label="Filter by subject">
+          <option value="">All subjects</option>
+        </select>
+        <input type="text" id="filterFrom" placeholder="From YYYY-MM-DD" aria-label="From date" />
+        <input type="text" id="filterTo" placeholder="To YYYY-MM-DD" aria-label="To date" />
+        <input type="search" id="searchInput" placeholder="Search subject or topic..." aria-label="Search records" />
+        <button type="button" class="secondary" id="clearFiltersBtn">Clear Filters</button>
+      </div>
+      <div class="history" id="historyList"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "studysprint_iaib_entries_v1";
+    const GOAL_KEY = "studysprint_iaib_goal_v1";
+
+    function toLocalISO(dateObj) {
+Use code with caution.
+const y = dateObj.getFullYear();
+const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+const d = String(dateObj.getDate()).padStart(2, "0");
+return ${y}-${m}-${d};
+}
+function addDays(base, offset) {
+return new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+}
+function isValidDateString(str) {
+if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+const parts = str.split("-").map(Number);
+const y = parts[0];
+const m = parts[1];
+const d = parts[2];
+const dt = new Date(y, m - 1, d);
+return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+function dayDiffFromToday(dateStr) {
+const today = new Date();
+const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+const parts = dateStr.split("-").map(Number);
+const t1 = new Date(parts[0], parts[1] - 1, parts[2]);
+return Math.round((t0 - t1) / 86400000);
+}
+function createSampleEntries() {
+const today = new Date();
+return [
+{ id: "s1", date: toLocalISO(addDays(today, 0)), subject: "Maths", topic: "Algebra", minutes: 60, confidence: 3 },
+{ id: "s2", date: toLocalISO(addDays(today, -1)), subject: "English", topic: "Essay practice", minutes: 60, confidence: 4 },
+{ id: "s3", date: toLocalISO(addDays(today, -2)), subject: "History", topic: "Modern India", minutes: 60, confidence: 4 },
+{ id: "s4", date: toLocalISO(addDays(today, -3)), subject: "Science", topic: "Optics revision", minutes: 45, confidence: 2 }
+];
+}
+function loadEntries() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) {
+const seeded = createSampleEntries();
+localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+return seeded;
+}
+const parsed = JSON.parse(raw);
+return Array.isArray(parsed) ? parsed : createSampleEntries();
+} catch (err) {
+return createSampleEntries();
+}
+}
+function saveEntries(list) {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+function loadGoal() {
+const val = Number(localStorage.getItem(GOAL_KEY));
+return Number.isFinite(val) && val > 0 ? val : 10;
+}
+let entries = loadEntries();
+let weeklyGoal = loadGoal();
+let editingId = null;
+const dateInput = document.getElementById("dateInput");
+const subjectInput = document.getElementById("subjectInput");
+const topicInput = document.getElementById("topicInput");
+const minutesInput = document.getElementById("minutesInput");
+const confidenceInput = document.getElementById("confidenceInput");
+const formError = document.getElementById("formError");
+const formHeading = document.getElementById("formHeading");
+const submitBtn = document.getElementById("submitBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
+const goalInput = document.getElementById("goalInput");
+const filterSubject = document.getElementById("filterSubject");
+const filterFrom = document.getElementById("filterFrom");
+const filterTo = document.getElementById("filterTo");
+const searchInput = document.getElementById("searchInput");
+dateInput.value = toLocalISO(new Date());
+goalInput.value = weeklyGoal;
+function formatHours(hours) {
+const rounded = Math.round(hours * 100) / 100;
+return ${rounded} ${rounded === 1 ? "hr" : "hrs"};
+}
+function escapeHtml(text) {
+const map = {
+"&": "&",
+"<": "<",
+">": ">",
+'"': """,
+"'": "'"
+};
+return String(text).replace(/[&<>"']/g, function (ch) {
+return map[ch];
+});
+}
+function renderAll() {
+const sorted = entries.slice().sort(function (a, b) {
+return b.date.localeCompare(a.date);
+});
+const thisWeek = sorted.filter(function (e) {
+const diff = dayDiffFromToday(e.date);
+return diff >= 0 && diff <= 6;
+});
+const weekMinutes = thisWeek.reduce(function (sum, e) {
+return sum + Number(e.minutes);
+}, 0);
+const weekHours = weekMinutes / 60;
+document.getElementById("totalHoursVal").textContent = formatHours(weekHours);
+document.getElementById("goalDisplayVal").textContent = formatHours(weeklyGoal);
+const pct = Math.min(100, Math.round((weekHours / weeklyGoal) * 100));
+document.getElementById("progressBar").style.width = ${pct}%;
+document.getElementById("progressRole").setAttribute("aria-valuenow", String(pct));
+document.getElementById("progressText").textContent =
+${pct}% of weekly goal completed (${formatHours(weekHours)} / ${formatHours(weeklyGoal)});
+const subjectTotals = {};
+const subjectConf = {};
+const latestBySubject = {};
+for (const e of sorted) {
+const key = e.subject.trim();
+if (!latestBySubject[key] || e.date > latestBySubject[key]) {
+latestBySubject[key] = e.date;
+}
+if (!subjectConf[key]) subjectConf[key] = { sum: 0, count: 0 };
+subjectConf[key].sum += Number(e.confidence);
+subjectConf[key].count += 1;
+}
+for (const e of thisWeek) {
+const key = e.subject.trim();
+subjectTotals[key] = (subjectTotals[key] || 0) + Number(e.minutes);
+}
+let weakest = "—";
+let lowestAvg = Infinity;
+for (const pair of Object.entries(subjectConf)) {
+const subj = pair[0];
+const info = pair[1];
+const avg = info.sum / info.count;
+if (avg < lowestAvg) {
+lowestAvg = avg;
+weakest = ${subj} (${avg.toFixed(1)}/5);
+}
+}
+document.getElementById("weakestSubjectVal").textContent = weakest;
+const chartEl = document.getElementById("subjectChart");
+chartEl.innerHTML = "";
+const chartEntries = Object.entries(subjectTotals).sort(function (a, b) {
+return b[1] - a[1];
+});
+if (chartEntries.length === 0) {
+chartEl.innerHTML = <div class="small">No sessions logged in the last 7 days yet.</div>;
+} else {
+const maxMins = Math.max.apply(null, chartEntries.map(function (x) {
+return x[1];
+}));
+for (const pair of chartEntries) {
+const subj = pair[0];
+const mins = pair[1];
+const width = Math.max(4, Math.round((mins / maxMins) * 100));
+const row = document.createElement("div");
+row.className = "bar-row";
+row.innerHTML =
+<span>${escapeHtml(subj)}</span> +
+<div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div> +
+<span style="text-align:right;">${mins} min</span>;
+chartEl.appendChild(row);
+}
+}
+renderAlerts(latestBySubject, weekHours);
+renderSubjectFilter(Object.keys(latestBySubject).sort());
+renderHistory(sorted);
+}
+function renderAlerts(latestBySubject, weekHours) {
+const box = document.getElementById("alertsBox");
+box.innerHTML = "";
+const neglected = Object.entries(latestBySubject)
+.map(function (pair) {
+return { subj: pair[0], days: dayDiffFromToday(pair[1]) };
+})
+.filter(function (x) {
+return x.days >= 3;
+})
+.sort(function (a, b) {
+return b.days - a.days;
+});
+const alert1 = document.createElement("div");
+if (neglected.length > 0) {
+const top = neglected[0];
+alert1.className = "alert";
+alert1.textContent = You haven't studied ${top.subj} for ${top.days} days. Time to revise it!;
+} else {
+alert1.className = "alert ok";
+alert1.textContent = "Great consistency! Every tracked subject was revised in the last 2 days.";
+}
+box.appendChild(alert1);
+const remaining = Math.round((weeklyGoal - weekHours) * 100) / 100;
+const alert2 = document.createElement("div");
+if (remaining > 0) {
+alert2.className = "alert";
+alert2.textContent = You're ${remaining} ${remaining === 1 ? "hour" : "hours"} short of this week's target.;
+} else {
+alert2.className = "alert ok";
+alert2.textContent = Weekly goal reached! You studied ${formatHours(weekHours)} in the last 7 days.;
+}
+box.appendChild(alert2);
+}
+function renderSubjectFilter(subjects) {
+const current = filterSubject.value;
+filterSubject.innerHTML = <option value="">All subjects</option>;
+for (const s of subjects) {
+const opt = document.createElement("option");
+opt.value = s;
+opt.textContent = s;
+filterSubject.appendChild(opt);
+}
+if (subjects.includes(current)) filterSubject.value = current;
+}
+function renderHistory(sorted) {
+const subjFilter = filterSubject.value;
+const fromVal = filterFrom.value.trim();
+const toVal = filterTo.value.trim();
+const q = searchInput.value.trim().toLowerCase();
+const filtered = sorted.filter(function (e) {
+if (subjFilter && e.subject !== subjFilter) return false;
+if (isValidDateString(fromVal) && e.date < fromVal) return false;
+if (isValidDateString(toVal) && e.date > toVal) return false;
+if (q) {
+const hay = ${e.subject} ${e.topic || ""} ${e.date}.toLowerCase();
+if (!hay.includes(q)) return false;
+}
+return true;
+});
+const listEl = document.getElementById("historyList");
+listEl.innerHTML = "";
+if (filtered.length === 0) {
+listEl.innerHTML = <div class="small">No matching study records found.</div>;
+return;
+}
+for (const e of filtered) {
+const item = document.createElement("div");
+item.className = "entry";
+const topicPart = e.topic ?  · ${escapeHtml(e.topic)} : "";
+item.innerHTML =
+<div class="entry-main"> +
+<div class="entry-title">${escapeHtml(e.subject)}${topicPart}</div> +
+<div class="entry-meta">${e.date} · ${e.minutes} min · Confidence ${e.confidence}/5</div> +
+</div> +
+<div class="entry-actions"> +
+<button type="button" class="secondary" data-edit="${e.id}">Edit</button> +
+<button type="button" class="danger" data-del="${e.id}">Delete</button> +
+</div>;
+listEl.appendChild(item);
+}
+}
+document.getElementById("studyForm").addEventListener("submit", function (ev) {
+ev.preventDefault();
+formError.textContent = "";
+const dateVal = dateInput.value.trim();
+const subjVal = subjectInput.value.trim();
+const topicVal = topicInput.value.trim();
+const minsVal = Number(minutesInput.value);
+const confVal = Number(confidenceInput.value);
+if (!dateVal || !isValidDateString(dateVal)) {
+formError.textContent = "Please enter a valid real date in YYYY-MM-DD format.";
+return;
+}
+if (dayDiffFromToday(dateVal) < 0) {
+formError.textContent = "Future dates are not allowed. Choose today or an earlier date.";
+return;
+}
+if (!subjVal) {
+formError.textContent = "Subject cannot be blank.";
+return;
+}
+if (!Number.isFinite(minsVal) || minsVal <= 0) {
+formError.textContent = "Minutes studied must be a positive number greater than 0.";
+return;
+}
+if (!Number.isInteger(confVal) || confVal < 1 || confVal > 5) {
+formError.textContent = "Confidence must be a whole number from 1 to 5.";
+return;
+}
+if (editingId) {
+entries = entries.map(function (item) {
+if (item.id === editingId) {
+return {
+id: item.id,
+date: dateVal,
+subject: subjVal,
+topic: topicVal,
+minutes: Math.round(minsVal),
+confidence: confVal
+};
+}
+return item;
+});
+editingId = null;
+formHeading.textContent = "Log Study Session";
+submitBtn.textContent = "Add Entry";
+cancelEditBtn.style.display = "none";
+} else {
+entries.push({
+id: id_${Date.now()}_${Math.random().toString(16).slice(2, 6)},
+date: dateVal,
+subject: subjVal,
+topic: topicVal,
+minutes: Math.round(minsVal),
+confidence: confVal
+});
+}
+saveEntries(entries);
+subjectInput.value = "";
+topicInput.value = "";
+minutesInput.value = "";
+confidenceInput.value = "";
+dateInput.value = toLocalISO(new Date());
+renderAll();
+});
+document.getElementById("historyList").addEventListener("click", function (ev) {
+const editBtn = ev.target.closest("[data-edit]");
+const delBtn = ev.target.closest("[data-del]");
+if (editBtn) {
+const id = editBtn.getAttribute("data-edit");
+const found = entries.find(function (x) { return x.id === id; });
+if (!found) return;
+editingId = found.id;
+dateInput.value = found.date;
+subjectInput.value = found.subject;
+topicInput.value = found.topic || "";
+minutesInput.value = found.minutes;
+confidenceInput.value = found.confidence;
+formHeading.textContent = "Edit Study Session";
+submitBtn.textContent = "Save Changes";
+cancelEditBtn.style.display = "inline-block";
+formError.textContent = "";
+dateInput.focus();
+} else if (delBtn) {
+const id = delBtn.getAttribute("data-del");
+entries = entries.filter(function (x) { return x.id !== id; });
+saveEntries(entries);
+renderAll();
+}
+});
+cancelEditBtn.addEventListener("click", function () {
+editingId = null;
+formHeading.textContent = "Log Study Session";
+submitBtn.textContent = "Add Entry";
+cancelEditBtn.style.display = "none";
+formError.textContent = "";
+dateInput.value = toLocalISO(new Date());
+subjectInput.value = "";
+topicInput.value = "";
+minutesInput.value = "";
+confidenceInput.value = "";
+});
+document.getElementById("saveGoalBtn").addEventListener("click", function () {
+const val = Number(goalInput.value);
+if (!Number.isFinite(val) || val <= 0) {
+goalInput.value = weeklyGoal;
+return;
+}
+weeklyGoal = Math.round(val * 100) / 100;
+localStorage.setItem(GOAL_KEY, String(weeklyGoal));
+renderAll();
+});
+document.getElementById("resetSampleBtn").addEventListener("click", function () {
+entries = createSampleEntries();
+weeklyGoal = 10;
+goalInput.value = 10;
+saveEntries(entries);
+localStorage.setItem(GOAL_KEY, "10");
+renderAll();
+});
+[filterSubject, filterFrom, filterTo, searchInput].forEach(function (el) {
+el.addEventListener("input", renderAll);
+});
+document.getElementById("clearFiltersBtn").addEventListener("click", function () {
+filterSubject.value = "";
+filterFrom.value = "";
+filterTo.value = "";
+searchInput.value = "";
+renderAll();
+});
+let timerSeconds = 25 * 60;
+let timerInterval = null;
+const timerDisplay = document.getElementById("timerDisplay");
+const timerStartBtn = document.getElementById("timerStartBtn");
+function updateTimerUI() {
+const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+const s = String(timerSeconds % 60).padStart(2, "0");
+timerDisplay.textContent = ${m}:${s};
+}
+timerStartBtn.addEventListener("click", function () {
+if (timerInterval) {
+clearInterval(timerInterval);
+timerInterval = null;
+timerStartBtn.textContent = "Start";
+} else {
+timerStartBtn.textContent = "Pause";
+timerInterval = setInterval(function () {
+if (timerSeconds > 0) {
+timerSeconds -= 1;
+updateTimerUI();
+} else {
+clearInterval(timerInterval);
+timerInterval = null;
+timerStartBtn.textContent = "Start";
+}
+}, 1000);
+}
+});
+document.getElementById("timerResetBtn").addEventListener("click", function () {
+if (timerInterval) clearInterval(timerInterval);
+timerInterval = null;
+timerSeconds = 25 * 60;
+timerStartBtn.textContent = "Start";
+updateTimerUI();
+});
+document.getElementById("timerUseBtn").addEventListener("click", function () {
+const elapsedMins = Math.max(1, Math.round((25 * 60 - timerSeconds) / 60));
+minutesInput.value = elapsedMins;
+minutesInput.focus();
+});
+renderAll();
