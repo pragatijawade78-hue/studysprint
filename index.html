@@ -57,7 +57,7 @@
       padding: 8px 10px;
     }
     .goal-pill label { font-size: 0.84rem; font-weight: 600; }
-    .goal-pill input { width: 68px; padding: 6px 8px; border: none; border-radius: 7px; font-weight: 700; }
+    .goal-pill input { width: 68px; padding: 6px 8px; border: none; border-radius: 7px; font-weight: 700; color: var(--ink); }
     .panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -86,7 +86,7 @@
       font-weight: 600;
     }
     .alert.ok { background: var(--ok-bg); border-left-color: var(--ok-line); color: var(--ok-ink); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
     .kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
     .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
     .kpi-value { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
@@ -200,131 +200,170 @@
 
   <script>
     (function () {
-      var SKEY = "studysprint_v3_logs";
-      var GKEY = "studysprint_v3_goal";
+      var LOG_KEY = "studysprint_final_v4";
+      var GOAL_KEY = "studysprint_goal_v4";
 
-      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      function byId(id) { return document.getElementById(id); }
 Use code with caution.
+function pad(n) { return n < 10 ? "0" + n : String(n); }
 function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-function agoISO(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return toISO(d); }
-function parseISO(s) {
-if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
-var p = s.split("-");
-var y = Number(p.at(0)), m = Number(p.at(1)), day = Number(p.at(2));
-var d = new Date(y, m - 1, day);
-return (d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === day) ? d : null;
+function pastISO(days) {
+var d = new Date();
+d.setHours(0, 0, 0, 0);
+d.setDate(d.getDate() - days);
+return toISO(d);
 }
-function daysAgo(s) {
-var d = parseISO(s);
+function parseDate(str) {
+var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+if (!m) return null;
+var y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+var d = new Date(y, mo - 1, day);
+if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
+return d;
+}
+function daysAgo(str) {
+var d = parseDate(str);
 if (!d) return NaN;
-var t = new Date(); t.setHours(0, 0, 0, 0);
-return Math.round((t - d) / 86400000);
+var now = new Date();
+now.setHours(0, 0, 0, 0);
+return Math.round((now.getTime() - d.getTime()) / 86400000);
 }
-function r1(n) { return Math.round(n * 10) / 10; }
-function hrsLabel(h) { var v = r1(h); return v + (v === 1 ? " hour" : " hours"); }
-function el(id) { return document.getElementById(id); }
-function mk(tag, cls, txt) {
-var n = document.createElement(tag);
-if (cls) n.className = cls;
-if (txt !== undefined) n.textContent = txt;
-return n;
+function round1(n) { return Math.round(n * 10) / 10; }
+function makeNode(tag, cls, text) {
+var node = document.createElement(tag);
+if (cls) node.className = cls;
+if (text !== undefined) node.textContent = text;
+return node;
 }
-var logs = [];
+var logs = new Array();
+var stored = null;
 try {
-var raw = JSON.parse(localStorage.getItem(SKEY));
-if (Array.isArray(raw)) logs = raw;
+stored = localStorage.getItem(LOG_KEY);
+if (stored) {
+var parsed = JSON.parse(stored);
+if (Array.isArray(parsed)) logs = parsed;
+}
 } catch (e) {}
-if (logs.length === 0 && !localStorage.getItem(SKEY)) {
-logs = [
-{ id: "s1", date: agoISO(0), subject: "Maths", minutes: 90, confidence: 3 },
-{ id: "s2", date: agoISO(1), subject: "English", minutes: 60, confidence: 4 },
-{ id: "s3", date: agoISO(3), subject: "Science", minutes: 30, confidence: 2 }
-];
-localStorage.setItem(SKEY, JSON.stringify(logs));
+if (stored === null) {
+logs.push({ id: "seed1", date: pastISO(0), subject: "Maths", minutes: 90, confidence: 3 });
+logs.push({ id: "seed2", date: pastISO(1), subject: "English", minutes: 60, confidence: 4 });
+logs.push({ id: "seed3", date: pastISO(3), subject: "Science", minutes: 30, confidence: 2 });
+localStorage.setItem(LOG_KEY, JSON.stringify(logs));
 }
-var goal = parseFloat(localStorage.getItem(GKEY));
+var goal = Number(localStorage.getItem(GOAL_KEY));
 if (!isFinite(goal) || goal <= 0) goal = 10;
-el("dateInput").value = agoISO(0);
-el("goalInput").value = goal;
-function save() {
-localStorage.setItem(SKEY, JSON.stringify(logs));
-localStorage.setItem(GKEY, String(goal));
+byId("dateInput").value = pastISO(0);
+byId("goalInput").value = goal;
+function persist() {
+try {
+localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+localStorage.setItem(GOAL_KEY, String(goal));
+} catch (e) {}
 }
-function streakCount() {
-var set = new Set(logs.map(function (x) { return x.date; }));
-var c = 0;
+function getStreak() {
+var map = new Map();
+logs.forEach(function (item) { map.set(item.date, true); });
+var count = 0;
 for (var i = 0; i < 365; i++) {
-if (set.has(agoISO(i))) c++;
+if (map.has(pastISO(i))) count++;
 else if (i > 0) break;
 }
-return c;
+return count;
 }
 function render() {
-var week = logs.filter(function (x) { var d = daysAgo(x.date); return d >= 0 && d <= 6; });
-var mins = week.reduce(function (a, b) { return a + Number(b.minutes); }, 0);
-var hrs = mins / 60;
-el("kpiHours").textContent = r1(hrs) + " hrs";
-el("kpiGoal").textContent = r1(goal) + " hrs";
-el("kpiStreak").textContent = streakCount() + " days";
-var pct = Math.min(100, Math.round((hrs / goal) * 100));
-el("progressLabel").textContent = pct + "% (" + r1(hrs) + " / " + r1(goal) + " hrs)";
-el("progressFill").style.width = pct + "%";
+var week = logs.filter(function (x) {
+var diff = daysAgo(x.date);
+return diff >= 0 && diff <= 6;
+});
+var totalMin = 0;
+week.forEach(function (x) { totalMin += Number(x.minutes); });
+var totalHrs = totalMin / 60;
+byId("kpiHours").textContent = round1(totalHrs) + " hrs";
+byId("kpiGoal").textContent = round1(goal) + " hrs";
+byId("kpiStreak").textContent = getStreak() + " days";
+var pct = Math.min(100, Math.round((totalHrs / goal) * 100));
+byId("progressLabel").textContent = pct + "% (" + round1(totalHrs) + " / " + round1(goal) + " hrs)";
+byId("progressFill").style.width = pct + "%";
 var minConf = new Map();
 logs.forEach(function (x) {
-var k = x.subject.trim();
-var v = Number(x.confidence);
-if (!minConf.has(k) || v < minConf.get(k)) minConf.set(k, v);
+var subj = x.subject.trim();
+var conf = Number(x.confidence);
+if (!minConf.has(subj) || conf < minConf.get(subj)) minConf.set(subj, conf);
 });
-var weakName = "—", weakScore = 99;
-minConf.forEach(function (v, k) { if (v < weakScore) { weakScore = v; weakName = k; } });
-el("kpiWeakest").textContent = weakScore < 99 ? (weakName + " (" + weakScore + "/5)") : "—";
-var chart = el("chartBox");
+var weakSubj = "—";
+var weakVal = 99;
+minConf.forEach(function (val, key) {
+if (val < weakVal) { weakVal = val; weakSubj = key; }
+});
+byId("kpiWeakest").textContent = weakVal < 99 ? (weakSubj + " (" + weakVal + "/5)") : "—";
+var chart = byId("chartBox");
 chart.innerHTML = "";
-var subMap = new Map();
+var subTotals = new Map();
 week.forEach(function (x) {
-var k = x.subject.trim();
-subMap.set(k, (subMap.get(k) || 0) + Number(x.minutes));
+var subj = x.subject.trim();
+subTotals.set(subj, (subTotals.get(subj) || 0) + Number(x.minutes));
 });
-var subArr = Array.from(subMap.entries()).sort(function (a, b) { return b.at(1) - a.at(1); });
-if (subArr.length === 0) {
-chart.appendChild(mk("div", "empty", "No study sessions in the last 7 days."));
+var chartRows = Array.from(subTotals.entries()).sort(function (a, b) { return b[1] - a[1]; });
+if (chartRows.length === 0) {
+chart.appendChild(makeNode("div", "empty", "No study sessions in the last 7 days."));
 } else {
-var maxM = subArr.at(0).at(1);
-subArr.forEach(function (pair) {
-var row = mk("div", "bar-row");
-row.appendChild(mk("strong", "", pair.at(0)));
-var bg = mk("div", "bar-bg");
-var fill = mk("div", "bar-val");
-fill.style.width = Math.max(5, Math.round((pair.at(1) / maxM) * 100)) + "%";
+var maxMins = chartRows[0][1];
+chartRows.forEach(function (entry) {
+var row = makeNode("div", "bar-row");
+row.appendChild(makeNode("strong", "", entry[0]));
+var bg = makeNode("div", "bar-bg");
+var fill = makeNode("div", "bar-val");
+fill.style.width = Math.max(5, Math.round((entry[1] / maxMins) * 100)) + "%";
 bg.appendChild(fill);
 row.appendChild(bg);
-row.appendChild(mk("span", "", pair.at(1) + " min"));
+row.appendChild(makeNode("span", "", entry[1] + " min"));
 chart.appendChild(row);
 });
 }
-var alerts = el("alertsBox");
+var alerts = byId("alertsBox");
 alerts.innerHTML = "";
-var sci = logs.filter(function (x) { return x.subject.trim().toLowerCase() === "science"; })
-.sort(function (a, b) { return b.date.localeCompare(a.date); });
+var sci = logs.filter(function (x) {
+return x.subject.trim().toLowerCase() === "science";
+}).sort(function (a, b) {
+return b.date.localeCompare(a.date);
+});
 if (sci.length === 0) {
-alerts.appendChild(mk("div", "alert", "You haven’t studied Science yet. Time to revise it!"));
+alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science yet. Time to revise it!"));
 } else {
-var gap = daysAgo(sci.at(0).date);
-if (gap >= 2) alerts.appendChild(mk("div", "alert", "You haven’t studied Science for " + gap + " days. Time to revise it!"));
-else alerts.appendChild(mk("div", "alert ok", "Great job! You revised Science recently."));
+var gap = daysAgo(sci[0].date);
+if (gap >= 2) {
+alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science for " + gap + " days. Time to revise it!"));
+} else {
+alerts.appendChild(makeNode("div", "alert ok", "Great job! You revised Science recently."));
 }
-var rem = goal - hrs;
-if (rem > 0.01) alerts.appendChild(mk("div", "alert", "You’re " + hrsLabel(rem) + " short of this week’s target."));
-else alerts.appendChild(mk("div", "alert ok", "Target reached! " + hrsLabel(hrs) + " studied in the last 7 days."));
-var sel = el("filterSubject");
-var cur = sel.value || "ALL";
-var subs = Array.from(new Set(logs.map(function (x) { return x.subject.trim(); }))).sort();
+}
+var rem = goal - totalHrs;
+if (rem > 0.01) {
+var r = round1(rem);
+alerts.appendChild(makeNode("div", "alert", "You’re " + r + (r === 1 ? " hour" : " hours") + " short of this week’s target."));
+} else {
+var done = round1(totalHrs);
+alerts.appendChild(makeNode("div", "alert ok", "Target reached! " + done + (done === 1 ? " hour" : " hours") + " studied in the last 7 days."));
+}
+var sel = byId("filterSubject");
+var prev = sel.value || "ALL";
+var uniqSet = new Set();
+logs.forEach(function (x) { uniqSet.add(x.subject.trim()); });
+var uniq = Array.from(uniqSet).sort();
 sel.innerHTML = "";
-var allO = mk("option", "", "All Subjects"); allO.value = "ALL"; sel.appendChild(allO);
-subs.forEach(function (s) { var o = mk("option", "", s); o.value = s; sel.appendChild(o); });
-sel.value = subs.indexOf(cur) >= 0 ? cur : "ALL";
-var fSub = sel.value, fFrom = el("filterFrom").value, fTo = el("filterTo").value;
-var q = el("searchInput").value.trim().toLowerCase();
+var allOpt = makeNode("option", "", "All Subjects");
+allOpt.value = "ALL";
+sel.appendChild(allOpt);
+uniq.forEach(function (s) {
+var opt = makeNode("option", "", s);
+opt.value = s;
+sel.appendChild(opt);
+});
+sel.value = uniqSet.has(prev) ? prev : "ALL";
+var fSub = sel.value;
+var fFrom = byId("filterFrom").value;
+var fTo = byId("filterTo").value;
+var q = byId("searchInput").value.trim().toLowerCase();
 var filtered = logs.slice().sort(function (a, b) {
 return b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id));
 }).filter(function (x) {
@@ -334,101 +373,103 @@ if (fTo && x.date > fTo) return false;
 if (q && (x.subject + " " + x.date).toLowerCase().indexOf(q) === -1) return false;
 return true;
 });
-var tbody = el("historyBody");
+var tbody = byId("historyBody");
 tbody.innerHTML = "";
-el("emptyState").style.display = filtered.length ? "none" : "block";
+byId("emptyState").style.display = filtered.length === 0 ? "block" : "none";
 filtered.forEach(function (item) {
 var tr = document.createElement("tr");
-tr.appendChild(mk("td", "", item.date));
-tr.appendChild(mk("td", "", item.subject));
-tr.appendChild(mk("td", "", item.minutes + " min"));
+tr.appendChild(makeNode("td", "", item.date));
+tr.appendChild(makeNode("td", "", item.subject));
+tr.appendChild(makeNode("td", "", item.minutes + " min"));
 var ctd = document.createElement("td");
-ctd.appendChild(mk("span", Number(item.confidence) <= 2 ? "badge low" : "badge", item.confidence + " / 5"));
+ctd.appendChild(makeNode("span", Number(item.confidence) <= 2 ? "badge low" : "badge", item.confidence + " / 5"));
 tr.appendChild(ctd);
 var atd = document.createElement("td");
-var box = mk("div", "row-actions");
-var eb = mk("button", "btn-edit", "Edit"); eb.type = "button";
+var box = makeNode("div", "row-actions");
+var eb = makeNode("button", "btn-edit", "Edit");
+eb.type = "button";
 eb.onclick = function () {
-el("editId").value = item.id;
-el("dateInput").value = item.date;
-el("subjectInput").value = item.subject;
-el("minutesInput").value = item.minutes;
-el("confidenceInput").value = String(item.confidence);
-el("formTitle").textContent = "Edit Study Session";
-el("submitBtn").textContent = "Save Changes";
-el("cancelBtn").style.display = "inline-block";
+byId("editId").value = item.id;
+byId("dateInput").value = item.date;
+byId("subjectInput").value = item.subject;
+byId("minutesInput").value = item.minutes;
+byId("confidenceInput").value = String(item.confidence);
+byId("formTitle").textContent = "Edit Study Session";
+byId("submitBtn").textContent = "Save Changes";
+byId("cancelBtn").style.display = "inline-block";
+byId("formErr").textContent = "";
 };
-var db = mk("button", "btn-del", "Delete"); db.type = "button";
+var db = makeNode("button", "btn-del", "Delete");
+db.type = "button";
 db.onclick = function () {
 logs = logs.filter(function (z) { return z.id !== item.id; });
-save();
+persist();
 render();
 };
-box.appendChild(eb); box.appendChild(db); atd.appendChild(box); tr.appendChild(atd);
+box.appendChild(eb);
+box.appendChild(db);
+atd.appendChild(box);
+tr.appendChild(atd);
 tbody.appendChild(tr);
 });
 }
 function resetForm() {
-el("editId").value = "";
-el("dateInput").value = agoISO(0);
-el("subjectInput").value = "";
-el("minutesInput").value = "";
-el("confidenceInput").value = "";
-el("formTitle").textContent = "Log a Study Session";
-el("submitBtn").textContent = "Add Session";
-el("cancelBtn").style.display = "none";
-el("formErr").textContent = "";
+byId("editId").value = "";
+byId("dateInput").value = pastISO(0);
+byId("subjectInput").value = "";
+byId("minutesInput").value = "";
+byId("confidenceInput").value = "";
+byId("formTitle").textContent = "Log a Study Session";
+byId("submitBtn").textContent = "Add Session";
+byId("cancelBtn").style.display = "none";
+byId("formErr").textContent = "";
 }
-try { render(); } catch (err) { el("alertsBox").textContent = "Error: " + err.message; }
-["saveGoalBtn","sessionForm","cancelBtn","filterSubject","filterFrom","filterTo","searchInput","clearFilterBtn"].forEach(function (id) { if (!el(id)) el("alertsBox").textContent += " [Missing: " + id + "]"; });
-
-el("saveGoalBtn").onclick = function () {
-var v = parseFloat(el("goalInput").value);
+byId("saveGoalBtn").onclick = function () {
+var v = Number(byId("goalInput").value);
 if (!isFinite(v) || v <= 0 || v > 120) {
-el("formErr").textContent = "Weekly goal must be between 0.5 and 120 hours.";
+byId("formErr").textContent = "Weekly goal must be between 0.5 and 120 hours.";
 return;
 }
-el("formErr").textContent = "";
+byId("formErr").textContent = "";
 goal = v;
-save();
+persist();
 render();
 };
-el("sessionForm").onsubmit = function (e) {
+byId("sessionForm").onsubmit = function (e) {
 e.preventDefault();
-var dt = el("dateInput").value.trim();
-var sub = el("subjectInput").value.trim();
-var mins = Number(el("minutesInput").value);
-var conf = Number(el("confidenceInput").value);
-if (!parseISO(dt)) { el("formErr").textContent = "Enter a valid calendar date."; return; }
-if (daysAgo(dt) < 0) { el("formErr").textContent = "Future dates are not allowed."; return; }
-if (!sub) { el("formErr").textContent = "Subject cannot be blank."; return; }
-if (!isFinite(mins) || mins <= 0 || mins > 1440) { el("formErr").textContent = "Minutes must be between 1 and 1440."; return; }
-if (conf < 1 || conf > 5 || Math.floor(conf) !== conf) { el("formErr").textContent = "Select confidence 1 to 5."; return; }
-var eid = el("editId").value;
+var dt = byId("dateInput").value.trim();
+var sub = byId("subjectInput").value.trim();
+var mins = Number(byId("minutesInput").value);
+var conf = Number(byId("confidenceInput").value);
+if (!parseDate(dt)) { byId("formErr").textContent = "Enter a valid calendar date."; return; }
+if (daysAgo(dt) < 0) { byId("formErr").textContent = "Future dates are not allowed."; return; }
+if (!sub) { byId("formErr").textContent = "Subject cannot be blank."; return; }
+if (!isFinite(mins) || mins <= 0 || mins > 1440) { byId("formErr").textContent = "Minutes must be between 1 and 1440."; return; }
+if (conf < 1 || conf > 5 || Math.floor(conf) !== conf) { byId("formErr").textContent = "Select confidence 1 to 5."; return; }
+var eid = byId("editId").value;
 if (eid) {
-logs = logs.map(function (x) { return x.id === eid ? { id: eid, date: dt, subject: sub, minutes: mins, confidence: conf } : x; });
+logs = logs.map(function (x) {
+return x.id === eid ? { id: eid, date: dt, subject: sub, minutes: mins, confidence: conf } : x;
+});
 } else {
 logs.push({ id: "l" + Date.now(), date: dt, subject: sub, minutes: mins, confidence: conf });
 }
-save();
+persist();
 resetForm();
 render();
 };
-el("cancelBtn").onclick = resetForm;
-el("filterSubject").onchange = render;
-el("filterFrom").onchange = render;
-el("filterTo").onchange = render;
-el("searchInput").oninput = render;
-el("clearFilterBtn").onclick = function () {
-el("filterSubject").value = "ALL";
-el("filterFrom").value = "";
-el("filterTo").value = "";
-el("searchInput").value = "";
+byId("cancelBtn").onclick = resetForm;
+byId("filterSubject").onchange = render;
+byId("filterFrom").onchange = render;
+byId("filterTo").onchange = render;
+byId("searchInput").oninput = render;
+byId("clearFilterBtn").onclick = function () {
+byId("filterSubject").value = "ALL";
+byId("filterFrom").value = "";
+byId("filterTo").value = "";
+byId("searchInput").value = "";
 render();
 };
 render();
 })();
-</script>
-</body>
-</html>
 
