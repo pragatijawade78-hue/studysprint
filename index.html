@@ -1,170 +1,96 @@
-
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudySprint — Smart Study Planner</title>
   <style>
-    :root {
-      --bg: #eef2f9;
-      --card: #ffffff;
-      --soft: #f6f8fc;
-      --ink: #131c2b;
-      --muted: #56637a;
-      --line: #dbe2ef;
-      --brand: #2b4eff;
-      --brand-dark: #1b2f9e;
-      --mint: #0d9488;
-      --warn-bg: #fff5eb;
-      --warn-line: #f97316;
-      --warn-ink: #9a3412;
-      --ok-bg: #ecfdf5;
-      --ok-line: #10b981;
-      --ok-ink: #065f46;
-      --bad: #dc2626;
-      --bad-bg: #fee2e2;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      padding: 14px;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
-    .hero {
-      background: linear-gradient(135deg, #101b4d 0%, #2b4eff 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .hero h1 { font-size: 1.5rem; }
-    .hero p { font-size: 0.9rem; opacity: 0.92; margin-top: 2px; }
-    .goal-pill {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .goal-pill label { font-size: 0.84rem; font-weight: 600; }
-    .goal-pill input { width: 68px; padding: 6px 8px; border: none; border-radius: 7px; font-weight: 700; color: var(--ink); }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-    .panel-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .sub { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-    .alerts { display: grid; gap: 8px; }
-    .alert {
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: var(--warn-bg);
-      border-left: 4px solid var(--warn-line);
-      color: var(--warn-ink);
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .alert.ok { background: var(--ok-bg); border-left-color: var(--ok-line); color: var(--ok-ink); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-    .kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
-    .progress-box { margin-top: 14px; }
-    .progress-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
-    .track { height: 13px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .track-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), var(--mint)); transition: width 0.25s ease; }
-    .chart { display: grid; gap: 9px; margin-top: 6px; }
-    .bar-row { display: grid; grid-template-columns: 100px 1fr 68px; align-items: center; gap: 8px; font-size: 0.88rem; }
-    .bar-bg { height: 18px; background: #edf2f8; border-radius: 7px; overflow: hidden; }
-    .bar-val { height: 100%; background: linear-gradient(90deg, var(--brand), #5b7bff); border-radius: 7px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; align-items: end; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-    input, select, button { font: inherit; border-radius: 8px; }
-    input, select { border: 1px solid var(--line); padding: 8px 10px; background: #fff; color: var(--ink); width: 100%; }
-    button { border: none; padding: 8px 12px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-soft { background: #e6ecf5; color: var(--ink); }
-    .btn-edit { background: #dbeafe; color: #1e40af; padding: 5px 9px; font-size: 0.8rem; }
-    .btn-del { background: var(--bad-bg); color: var(--bad); padding: 5px 9px; font-size: 0.8rem; }
-    .err { min-height: 1.2em; margin-top: 6px; font-size: 0.84rem; font-weight: 600; color: var(--bad); }
-    .table-scroll { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 9px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-    th { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #eef2ff; color: var(--brand-dark); }
-    .badge.low { background: var(--bad-bg); color: var(--bad); }
-    .row-actions { display: flex; gap: 6px; }
-    .empty { color: var(--muted); font-size: 0.88rem; padding: 8px 0; }
+    :root { --bg:#eef2f9; --card:#fff; --soft:#f6f8fc; --ink:#131c2b; --muted:#56637a; --line:#dbe2ef; --brand:#2b4eff; --mint:#0d9488; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding:14px; line-height:1.45; }
+    .wrap { max-width:940px; margin:0 auto; display:grid; gap:14px; }
+    .hero { background:linear-gradient(135deg,#101b4d,#2b4eff); color:#fff; border-radius:14px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .hero h1 { font-size:1.5rem; }
+    .hero p { font-size:0.88rem; opacity:0.9; }
+    .goal-pill { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.16); padding:8px 10px; border-radius:10px; flex-wrap:wrap; }
+    .goal-pill input { width:66px; padding:6px; border:none; border-radius:6px; font-weight:700; color:var(--ink); }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .title { font-size:1rem; font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .sub { font-size:0.78rem; color:var(--muted); font-weight:500; }
+    .alerts { display:grid; gap:8px; }
+    .alert { padding:10px 12px; border-radius:8px; background:#fff5eb; border-left:4px solid #f97316; color:#9a3412; font-size:0.9rem; font-weight:600; }
+    .alert.ok { background:#ecfdf5; border-left-color:#10b981; color:#065f46; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .kpi { background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .kpi small { color:var(--muted); font-weight:600; display:block; }
+    .kpi b { font-size:1.3rem; display:block; margin-top:2px; }
+    .prog-head { display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); font-weight:600; margin:14px 0 6px; }
+    .track { height:13px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+    .fill { height:100%; width:0%; background:linear-gradient(90deg,var(--brand),var(--mint)); transition:width 0.2s; }
+    .chart { display:grid; gap:8px; margin-top:6px; }
+    .bar-row { display:grid; grid-template-columns:96px 1fr 64px; gap:8px; align-items:center; font-size:0.88rem; }
+    .bar-bg { height:18px; background:#edf2f8; border-radius:6px; overflow:hidden; }
+    .bar-val { height:100%; background:var(--brand); border-radius:6px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; align-items:end; }
+    label { font-size:0.78rem; font-weight:700; color:var(--muted); display:block; margin-bottom:4px; }
+    input, select, button { font:inherit; border-radius:8px; }
+    input, select { width:100%; padding:8px 10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+    button { border:none; padding:8px 12px; font-weight:700; cursor:pointer; }
+    .btn-main { background:var(--brand); color:#fff; }
+    .btn-soft { background:#e6ecf5; color:var(--ink); }
+    .btn-edit { background:#dbeafe; color:#1e40af; padding:5px 9px; font-size:0.8rem; }
+    .btn-del { background:#fee2e2; color:#dc2626; padding:5px 9px; font-size:0.8rem; }
+    .err { color:#dc2626; font-size:0.84rem; font-weight:600; min-height:1.2em; margin-top:6px; }
+    .scroll { overflow-x:auto; margin-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th, td { padding:9px 7px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+    th { font-size:0.74rem; text-transform:uppercase; color:var(--muted); }
+    .acts { display:flex; gap:6px; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="hero">
+  <div class="wrap">
+    <div class="hero">
       <div>
         <h1>StudySprint</h1>
-        <p>Smart Study Planner — track sessions, spot weak subjects, hit your 7-day goal.</p>
+        <p>Smart Study Planner — log sessions, spot weak subjects, hit your 7-day goal.</p>
       </div>
       <div class="goal-pill">
-        <label for="goalInput">Weekly Goal (hrs)</label>
-        <input id="goalInput" type="number" min="0.5" max="120" step="0.5" value="10" />
+        <label for="goalInput" style="color:#fff;margin:0;">Weekly Goal (hrs)</label>
+        <input id="goalInput" type="number" min="0.5" max="120" step="0.5" value="10">
         <button id="saveGoalBtn" type="button" class="btn-soft">Save Goal</button>
       </div>
-    </header>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title"><span>Smart Alerts</span><span class="sub">Updates automatically</span></div>
+    <div class="panel">
+      <div class="title"><span>Smart Alerts</span><span class="sub">Updates automatically</span></div>
       <div id="alertsBox" class="alerts"></div>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title"><span>Dashboard</span><span class="sub">Last 7 days (today + 6 days before)</span></div>
+    <div class="panel">
+      <div class="title"><span>Dashboard</span><span class="sub">Last 7 days</span></div>
       <div class="kpis">
-        <div class="kpi"><div class="kpi-label">Total Hours (Last 7 Days)</div><div id="kpiHours" class="kpi-value">0 hrs</div></div>
-        <div class="kpi"><div class="kpi-label">Weekly Target</div><div id="kpiGoal" class="kpi-value">10 hrs</div></div>
-        <div class="kpi"><div class="kpi-label">Weakest Subject</div><div id="kpiWeakest" class="kpi-value">—</div></div>
-        <div class="kpi"><div class="kpi-label">Study Streak</div><div id="kpiStreak" class="kpi-value">0 days</div></div>
+        <div class="kpi"><small>Total Hours (Last 7 Days)</small><b id="kpiHours">0 hrs</b></div>
+        <div class="kpi"><small>Weekly Target</small><b id="kpiGoal">10 hrs</b></div>
+        <div class="kpi"><small>Weakest Subject</small><b id="kpiWeak">—</b></div>
+        <div class="kpi"><small>Study Streak</small><b id="kpiStreak">0 days</b></div>
       </div>
-      <div class="progress-box">
-        <div class="progress-head"><span>Weekly Target Progress</span><span id="progressLabel">0%</span></div>
-        <div class="track"><div id="progressFill" class="track-fill"></div></div>
-      </div>
-      <div class="panel-title" style="margin-top:16px;margin-bottom:4px;"><span>Study Time per Subject</span><span class="sub">Minutes (last 7 days)</span></div>
+      <div class="prog-head"><span>Weekly Target Progress</span><span id="progText">0%</span></div>
+      <div class="track"><div id="progFill" class="fill"></div></div>
+      <div class="title" style="margin-top:16px;margin-bottom:4px;"><span>Study Time per Subject</span><span class="sub">Last 7 days (minutes)</span></div>
       <div id="chartBox" class="chart"></div>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title"><span id="formTitle">Log a Study Session</span><span class="sub">Saved in browser storage</span></div>
-      <form id="sessionForm" class="grid" novalidate>
-        <input id="editId" type="hidden" value="" />
-        <div class="field"><label for="dateInput">Date</label><input id="dateInput" type="date" /></div>
-        <div class="field"><label for="subjectInput">Subject</label><input id="subjectInput" type="text" placeholder="e.g. Maths" /></div>
-        <div class="field"><label for="minutesInput">Minutes Studied</label><input id="minutesInput" type="number" min="1" max="1440" placeholder="e.g. 45" /></div>
-        <div class="field">
-          <label for="confidenceInput">Confidence (1–5)</label>
-          <select id="confidenceInput">
+    <div class="panel">
+      <div class="title"><span id="formTitle">Log a Study Session</span><span class="sub">Saved in browser</span></div>
+      <form id="studyForm" class="grid" novalidate>
+        <input id="editId" type="hidden">
+        <div><label for="dateInput">Date</label><input id="dateInput" type="date"></div>
+        <div><label for="subjectInput">Subject</label><input id="subjectInput" type="text" placeholder="e.g. Maths"></div>
+        <div><label for="minutesInput">Minutes Studied</label><input id="minutesInput" type="number" min="1" max="1440" placeholder="e.g. 45"></div>
+        <div>
+          <label for="confInput">Confidence (1–5)</label>
+          <select id="confInput">
             <option value="">Select</option>
             <option value="1">1 — Very Low</option>
             <option value="2">2 — Low</option>
@@ -173,336 +99,262 @@
             <option value="5">5 — Strong</option>
           </select>
         </div>
-        <div class="field" style="flex-direction:row;gap:6px;">
-          <button id="submitBtn" type="submit" class="btn-primary" style="flex:1;">Add Session</button>
+        <div style="display:flex;gap:6px;">
+          <button id="submitBtn" type="submit" class="btn-main" style="flex:1;">Add Session</button>
           <button id="cancelBtn" type="button" class="btn-soft" style="display:none;">Cancel</button>
         </div>
       </form>
-      <div id="formErr" class="err"></div>
-    </section>
+      <div id="errBox" class="err"></div>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title"><span>Saved Study History</span><button id="clearFilterBtn" type="button" class="btn-soft">Clear Filters</button></div>
+    <div class="panel">
+      <div class="title"><span>Saved Study History</span><button id="clearBtn" type="button" class="btn-soft">Clear Filters</button></div>
       <div class="grid">
-        <div class="field"><label for="filterSubject">Subject</label><select id="filterSubject"><option value="ALL">All Subjects</option></select></div>
-        <div class="field"><label for="filterFrom">From Date</label><input id="filterFrom" type="date" /></div>
-        <div class="field"><label for="filterTo">To Date</label><input id="filterTo" type="date" /></div>
-        <div class="field"><label for="searchInput">Search</label><input id="searchInput" type="text" placeholder="Subject or date..." /></div>
+        <div><label for="filterSub">Subject</label><select id="filterSub"><option value="ALL">All Subjects</option></select></div>
+        <div><label for="filterFrom">From Date</label><input id="filterFrom" type="date"></div>
+        <div><label for="filterTo">To Date</label><input id="filterTo" type="date"></div>
+        <div><label for="searchBox">Search</label><input id="searchBox" type="text" placeholder="Subject or date..."></div>
       </div>
-      <div class="table-scroll">
+      <div class="scroll">
         <table>
           <thead><tr><th>Date</th><th>Subject</th><th>Minutes</th><th>Confidence</th><th>Actions</th></tr></thead>
-          <tbody id="historyBody"></tbody>
+          <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div id="emptyState" class="empty" style="display:none;">No matching sessions found.</div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <script>
     (function () {
-      var LOG_KEY = "studysprint_final_v5";
-      var GOAL_KEY = "studysprint_goal_v5";
+      var LKEY = "studysprint_v6_logs";
+      var GKEY = "studysprint_v6_goal";
+      function id(x) { return document.getElementById(x); }
+      function pad(n) { return n < 10 ? "0" + n : "" + n; }
+      function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function ago(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return iso(d); }
+      function validDate(s) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+        var a = s.split("-");
+        var y = Number(a.shift()), m = Number(a.shift()), dy = Number(a.shift());
+        var d = new Date(y, m - 1, dy);
+        return (d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === dy) ? d : null;
+      }
+      function diffDays(s) {
+        var d = validDate(s);
+        if (!d) return NaN;
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        return Math.round((t.getTime() - d.getTime()) / 86400000);
+      }
+      function r1(n) { return Math.round(n * 10) / 10; }
+      function el(tag, cls, txt) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt !== undefined) n.textContent = txt;
+        return n;
+      }
 
-      function byId(id) {
-        return document.getElementById(id);
+      var logs = new Array();
+      var raw = null;
+      try { raw = localStorage.getItem(LKEY); if (raw) logs = JSON.parse(raw); } catch (e) {}
+      if (!Array.isArray(logs) || raw === null) {
+        logs = new Array(
+          { id: "s1", date: ago(0), subject: "Maths", minutes: 90, confidence: 3 },
+          { id: "s2", date: ago(1), subject: "English", minutes: 60, confidence: 4 },
+          { id: "s3", date: ago(3), subject: "Science", minutes: 30, confidence: 2 }
+        );
+        try { localStorage.setItem(LKEY, JSON.stringify(logs)); } catch (e) {}
+      }
+      var goal = Number(localStorage.getItem(GKEY));
+      if (!isFinite(goal) || goal <= 0) goal = 10;
+
+      id("dateInput").value = ago(0);
+      id("goalInput").value = goal;
+
+      function save() {
+        try {
+          localStorage.setItem(LKEY, JSON.stringify(logs));
+          localStorage.setItem(GKEY, String(goal));
 Use code with caution.
-}
-function pad(n) {
-return n < 10 ? "0" + n : String(n);
-}
-function toISO(d) {
-return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-}
-function pastISO(days) {
-var d = new Date();
-d.setHours(0, 0, 0, 0);
-d.setDate(d.getDate() - days);
-return toISO(d);
-}
-function parseDate(str) {
-if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
-var parts = str.split("-");
-var y = Number(parts.shift());
-var mo = Number(parts.shift());
-var day = Number(parts.shift());
-var d = new Date(y, mo - 1, day);
-if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
-return d;
-}
-function daysAgo(str) {
-var d = parseDate(str);
-if (!d) return NaN;
-var now = new Date();
-now.setHours(0, 0, 0, 0);
-return Math.round((now.getTime() - d.getTime()) / 86400000);
-}
-function round1(n) {
-return Math.round(n * 10) / 10;
-}
-function makeNode(tag, cls, text) {
-var node = document.createElement(tag);
-if (cls) node.className = cls;
-if (text !== undefined) node.textContent = text;
-return node;
-}
-var logs = new Array();
-var stored = null;
-try {
-stored = localStorage.getItem(LOG_KEY);
-if (stored) {
-var parsed = JSON.parse(stored);
-if (Array.isArray(parsed)) logs = parsed;
-}
 } catch (e) {}
-if (stored === null) {
-logs.push({ id: "seed1", date: pastISO(0), subject: "Maths", minutes: 90, confidence: 3 });
-logs.push({ id: "seed2", date: pastISO(1), subject: "English", minutes: 60, confidence: 4 });
-logs.push({ id: "seed3", date: pastISO(3), subject: "Science", minutes: 30, confidence: 2 });
-try {
-localStorage.setItem(LOG_KEY, JSON.stringify(logs));
-} catch (e) {}
-}
-var goal = Number(localStorage.getItem(GOAL_KEY));
-if (!isFinite(goal) || goal <= 0) goal = 10;
-byId("dateInput").value = pastISO(0);
-byId("goalInput").value = goal;
-function persist() {
-try {
-localStorage.setItem(LOG_KEY, JSON.stringify(logs));
-localStorage.setItem(GOAL_KEY, String(goal));
-} catch (e) {}
-}
-function getStreak() {
-var seen = new Map();
-logs.forEach(function (item) {
-seen.set(item.date, true);
-});
-var count = 0;
-for (var i = 0; i < 365; i++) {
-if (seen.has(pastISO(i))) count++;
-else if (i > 0) break;
-}
-return count;
 }
 function render() {
-var week = logs.filter(function (x) {
-var diff = daysAgo(x.date);
-return diff >= 0 && diff <= 6;
-});
-var totalMin = 0;
-week.forEach(function (x) {
-totalMin += Number(x.minutes);
-});
-var totalHrs = totalMin / 60;
-byId("kpiHours").textContent = round1(totalHrs) + " hrs";
-byId("kpiGoal").textContent = round1(goal) + " hrs";
-byId("kpiStreak").textContent = getStreak() + " days";
-var pct = Math.min(100, Math.round((totalHrs / goal) * 100));
-byId("progressLabel").textContent = pct + "% (" + round1(totalHrs) + " / " + round1(goal) + " hrs)";
-byId("progressFill").style.width = pct + "%";
-var minConf = new Map();
-logs.forEach(function (x) {
-var subj = x.subject.trim();
-var conf = Number(x.confidence);
-if (!minConf.has(subj) || conf < minConf.get(subj)) minConf.set(subj, conf);
-});
-var weakSubj = "—";
-var weakVal = 99;
-minConf.forEach(function (val, key) {
-if (val < weakVal) {
-weakVal = val;
-weakSubj = key;
+var week = logs.filter(function (x) { var d = diffDays(x.date); return d >= 0 && d <= 6; });
+var mins = 0;
+week.forEach(function (x) { mins += Number(x.minutes); });
+var hrs = mins / 60;
+id("kpiHours").textContent = r1(hrs) + " hrs";
+id("kpiGoal").textContent = r1(goal) + " hrs";
+var seen = new Map();
+logs.forEach(function (x) { seen.set(x.date, 1); });
+var st = 0;
+for (var i = 0; i < 365; i++) {
+if (seen.has(ago(i))) st++;
+else if (i > 0) break;
 }
+id("kpiStreak").textContent = st + " days";
+var pct = Math.min(100, Math.round((hrs / goal) * 100));
+id("progText").textContent = pct + "% (" + r1(hrs) + " / " + r1(goal) + " hrs)";
+id("progFill").style.width = pct + "%";
+var lowMap = new Map();
+logs.forEach(function (x) {
+var k = x.subject.trim(), v = Number(x.confidence);
+if (!lowMap.has(k) || v < lowMap.get(k)) lowMap.set(k, v);
 });
-byId("kpiWeakest").textContent = weakVal < 99 ? weakSubj + " (" + weakVal + "/5)" : "—";
-var chart = byId("chartBox");
+var wName = "—", wScore = 99;
+lowMap.forEach(function (v, k) { if (v < wScore) { wScore = v; wName = k; } });
+id("kpiWeak").textContent = wScore < 99 ? (wName + " (" + wScore + "/5)") : "—";
+var chart = id("chartBox");
 chart.innerHTML = "";
-var subTotals = new Map();
+var subMap = new Map();
 week.forEach(function (x) {
-var subj = x.subject.trim();
-subTotals.set(subj, (subTotals.get(subj) || 0) + Number(x.minutes));
+var k = x.subject.trim();
+subMap.set(k, (subMap.get(k) || 0) + Number(x.minutes));
 });
-var chartRows = new Array();
-subTotals.forEach(function (mins, subj) {
-chartRows.push({ subject: subj, minutes: mins });
-});
-chartRows.sort(function (a, b) {
-return b.minutes - a.minutes;
-});
-if (chartRows.length === 0) {
-chart.appendChild(makeNode("div", "empty", "No study sessions in the last 7 days."));
+var rows = new Array();
+subMap.forEach(function (v, k) { rows.push({ s: k, m: v }); });
+rows.sort(function (a, b) { return b.m - a.m; });
+if (rows.length === 0) {
+chart.appendChild(el("div", "sub", "No study sessions in the last 7 days."));
 } else {
-var maxMins = 0;
-chartRows.forEach(function (r) {
-if (r.minutes > maxMins) maxMins = r.minutes;
-});
-chartRows.forEach(function (entry) {
-var row = makeNode("div", "bar-row");
-row.appendChild(makeNode("strong", "", entry.subject));
-var bg = makeNode("div", "bar-bg");
-var fill = makeNode("div", "bar-val");
-fill.style.width = Math.max(5, Math.round((entry.minutes / maxMins) * 100)) + "%";
-bg.appendChild(fill);
+var maxM = 1;
+rows.forEach(function (r) { if (r.m > maxM) maxM = r.m; });
+rows.forEach(function (r) {
+var row = el("div", "bar-row");
+row.appendChild(el("strong", "", r.s));
+var bg = el("div", "bar-bg");
+var bar = el("div", "bar-val");
+bar.style.width = Math.max(5, Math.round((r.m / maxM) * 100)) + "%";
+bg.appendChild(bar);
 row.appendChild(bg);
-row.appendChild(makeNode("span", "", entry.minutes + " min"));
+row.appendChild(el("span", "", r.m + " min"));
 chart.appendChild(row);
 });
 }
-var alerts = byId("alertsBox");
-alerts.innerHTML = "";
-var sci = logs.filter(function (x) {
-return x.subject.trim().toLowerCase() === "science";
-}).sort(function (a, b) {
-return b.date.localeCompare(a.date);
-});
-var latestSci = sci.shift();
-if (!latestSci) {
-alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science yet. Time to revise it!"));
+var ab = id("alertsBox");
+ab.innerHTML = "";
+var sci = logs.filter(function (x) { return x.subject.trim().toLowerCase() === "science"; })
+.sort(function (a, b) { return b.date.localeCompare(a.date); });
+var latest = sci.shift();
+if (!latest) {
+ab.appendChild(el("div", "alert", "You haven’t studied Science yet. Time to revise it!"));
 } else {
-var gap = daysAgo(latestSci.date);
-if (gap >= 2) {
-alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science for " + gap + " days. Time to revise it!"));
-} else {
-alerts.appendChild(makeNode("div", "alert ok", "Great job! You revised Science recently."));
+var gap = diffDays(latest.date);
+if (gap >= 2) ab.appendChild(el("div", "alert", "You haven’t studied Science for " + gap + " days. Time to revise it!"));
+else ab.appendChild(el("div", "alert ok", "Great job! You revised Science recently."));
 }
-}
-var rem = goal - totalHrs;
+var rem = goal - hrs;
 if (rem > 0.01) {
-var r = round1(rem);
-alerts.appendChild(makeNode("div", "alert", "You’re " + r + (r === 1 ? " hour" : " hours") + " short of this week’s target."));
+var rv = r1(rem);
+ab.appendChild(el("div", "alert", "You’re " + rv + (rv === 1 ? " hour" : " hours") + " short of this week’s target."));
 } else {
-var done = round1(totalHrs);
-alerts.appendChild(makeNode("div", "alert ok", "Target reached! " + done + (done === 1 ? " hour" : " hours") + " studied in the last 7 days."));
+ab.appendChild(el("div", "alert ok", "Weekly target achieved! " + r1(hrs) + " hours studied."));
 }
-var sel = byId("filterSubject");
-var prev = sel.value || "ALL";
-var uniqMap = new Map();
-logs.forEach(function (x) {
-uniqMap.set(x.subject.trim(), true);
-});
-var uniq = Array.from(uniqMap.keys()).sort();
+var sel = id("filterSub"), prev = sel.value || "ALL";
+var sSet = new Map();
+logs.forEach(function (x) { sSet.set(x.subject.trim(), 1); });
+var sList = Array.from(sSet.keys()).sort();
 sel.innerHTML = "";
-var allOpt = makeNode("option", "", "All Subjects");
-allOpt.value = "ALL";
-sel.appendChild(allOpt);
-uniq.forEach(function (s) {
-var opt = makeNode("option", "", s);
-opt.value = s;
-sel.appendChild(opt);
-});
-sel.value = uniqMap.has(prev) ? prev : "ALL";
-var fSub = sel.value;
-var fFrom = byId("filterFrom").value;
-var fTo = byId("filterTo").value;
-var q = byId("searchInput").value.trim().toLowerCase();
-var filtered = logs.slice().sort(function (a, b) {
+var ao = el("option", "", "All Subjects"); ao.value = "ALL"; sel.appendChild(ao);
+sList.forEach(function (s) { var o = el("option", "", s); o.value = s; sel.appendChild(o); });
+sel.value = sSet.has(prev) ? prev : "ALL";
+var fs = sel.value, ff = id("filterFrom").value, ft = id("filterTo").value;
+var q = id("searchBox").value.trim().toLowerCase();
+var list = logs.slice().sort(function (a, b) {
 return b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id));
 }).filter(function (x) {
-if (fSub !== "ALL" && x.subject.trim() !== fSub) return false;
-if (fFrom && x.date < fFrom) return false;
-if (fTo && x.date > fTo) return false;
+if (fs !== "ALL" && x.subject.trim() !== fs) return false;
+if (ff && x.date < ff) return false;
+if (ft && x.date > ft) return false;
 if (q && (x.subject + " " + x.date).toLowerCase().indexOf(q) === -1) return false;
 return true;
 });
-var tbody = byId("historyBody");
-tbody.innerHTML = "";
-byId("emptyState").style.display = filtered.length === 0 ? "block" : "none";
-filtered.forEach(function (item) {
+var tb = id("tbody");
+tb.innerHTML = "";
+list.forEach(function (item) {
 var tr = document.createElement("tr");
-tr.appendChild(makeNode("td", "", item.date));
-tr.appendChild(makeNode("td", "", item.subject));
-tr.appendChild(makeNode("td", "", item.minutes + " min"));
-var ctd = document.createElement("td");
-ctd.appendChild(makeNode("span", Number(item.confidence) <= 2 ? "badge low" : "badge", item.confidence + " / 5"));
-tr.appendChild(ctd);
-var atd = document.createElement("td");
-var box = makeNode("div", "row-actions");
-var eb = makeNode("button", "btn-edit", "Edit");
-eb.type = "button";
+tr.appendChild(el("td", "", item.date));
+tr.appendChild(el("td", "", item.subject));
+tr.appendChild(el("td", "", item.minutes + " min"));
+tr.appendChild(el("td", "", item.confidence + " / 5"));
+var td = el("td", "acts");
+var eb = el("button", "btn-edit", "Edit"); eb.type = "button";
 eb.onclick = function () {
-byId("editId").value = item.id;
-byId("dateInput").value = item.date;
-byId("subjectInput").value = item.subject;
-byId("minutesInput").value = item.minutes;
-byId("confidenceInput").value = String(item.confidence);
-byId("formTitle").textContent = "Edit Study Session";
-byId("submitBtn").textContent = "Save Changes";
-byId("cancelBtn").style.display = "inline-block";
-byId("formErr").textContent = "";
+id("editId").value = item.id;
+id("dateInput").value = item.date;
+id("subjectInput").value = item.subject;
+id("minutesInput").value = item.minutes;
+id("confInput").value = String(item.confidence);
+id("formTitle").textContent = "Edit Study Session";
+id("submitBtn").textContent = "Save Changes";
+id("cancelBtn").style.display = "inline-block";
 };
-var db = makeNode("button", "btn-del", "Delete");
-db.type = "button";
+var db = el("button", "btn-del", "Delete"); db.type = "button";
 db.onclick = function () {
-logs = logs.filter(function (z) {
-return z.id !== item.id;
-});
-persist();
+logs = logs.filter(function (z) { return z.id !== item.id; });
+save();
 render();
 };
-box.appendChild(eb);
-box.appendChild(db);
-atd.appendChild(box);
-tr.appendChild(atd);
-tbody.appendChild(tr);
+td.appendChild(eb); td.appendChild(db); tr.appendChild(td);
+tb.appendChild(tr);
 });
 }
 function resetForm() {
-byId("editId").value = "";
-byId("dateInput").value = pastISO(0);
-byId("subjectInput").value = "";
-byId("minutesInput").value = "";
-byId("confidenceInput").value = "";
-byId("formTitle").textContent = "Log a Study Session";
-byId("submitBtn").textContent = "Add Session";
-byId("cancelBtn").style.display = "none";
-byId("formErr").textContent = "";
+id("editId").value = "";
+id("dateInput").value = ago(0);
+id("subjectInput").value = "";
+id("minutesInput").value = "";
+id("confInput").value = "";
+id("formTitle").textContent = "Log a Study Session";
+id("submitBtn").textContent = "Add Session";
+id("cancelBtn").style.display = "none";
+id("errBox").textContent = "";
 }
-byId("saveGoalBtn").onclick = function () {
-var v = Number(byId("goalInput").value);
+id("saveGoalBtn").onclick = function () {
+var v = Number(id("goalInput").value);
 if (!isFinite(v) || v <= 0 || v > 120) {
-byId("formErr").textContent = "Weekly goal must be between 0.5 and 120 hours.";
+id("errBox").textContent = "Goal must be between 0.5 and 120 hours.";
 return;
 }
-byId("formErr").textContent = "";
+id("errBox").textContent = "";
 goal = v;
-persist();
+save();
 render();
 };
-byId("sessionForm").onsubmit = function (e) {
+id("studyForm").onsubmit = function (e) {
 e.preventDefault();
-var dt = byId("dateInput").value.trim();
-var sub = byId("subjectInput").value.trim();
-var mins = Number(byId("minutesInput").value);
-var conf = Number(byId("confidenceInput").value);
-if (!parseDate(dt)) { byId("formErr").textContent = "Enter a valid calendar date."; return; }
-if (daysAgo(dt) < 0) { byId("formErr").textContent = "Future dates are not allowed."; return; }
-if (!sub) { byId("formErr").textContent = "Subject cannot be blank."; return; }
-if (!isFinite(mins) || mins <= 0 || mins > 1440) { byId("formErr").textContent = "Minutes must be between 1 and 1440."; return; }
-if (conf < 1 || conf > 5 || Math.floor(conf) !== conf) { byId("formErr").textContent = "Select confidence 1 to 5."; return; }
-var eid = byId("editId").value;
+var dt = id("dateInput").value.trim();
+var sub = id("subjectInput").value.trim();
+var mins = Number(id("minutesInput").value);
+var conf = Number(id("confInput").value);
+if (!validDate(dt)) { id("errBox").textContent = "Enter a valid calendar date."; return; }
+if (diffDays(dt) < 0) { id("errBox").textContent = "Future dates are not allowed."; return; }
+if (!sub) { id("errBox").textContent = "Subject cannot be blank."; return; }
+if (!isFinite(mins) || mins <= 0 || mins > 1440) { id("errBox").textContent = "Minutes must be 1 to 1440."; return; }
+if (conf < 1 || conf > 5 || Math.floor(conf) !== conf) { id("errBox").textContent = "Select confidence 1 to 5."; return; }
+var eid = id("editId").value;
 if (eid) {
-logs = logs.map(function (x) {
-return x.id === eid ? { id: eid, date: dt, subject: sub, minutes: mins, confidence: conf } : x;
-});
+logs = logs.map(function (x) { return x.id === eid ? { id: eid, date: dt, subject: sub, minutes: mins, confidence: conf } : x; });
 } else {
 logs.push({ id: "l" + Date.now(), date: dt, subject: sub, minutes: mins, confidence: conf });
 }
-persist();
+save();
 resetForm();
 render();
 };
-byId("cancelBtn").onclick = resetForm;
-byId("filterSubject").onchange = render;
-byId("filterFrom").onchange = render;
-byId("filterTo").onchange = render;
-byId("searchInput").oninput = render;
-byId("clearFilterBtn").onclick = function () {
-byId("filterSubject").value = "ALL";
-byId("filterFrom").value = "";
-byId("filterTo").value = "";
-byId("searchInput").value = "";
+id("cancelBtn").onclick = resetForm;
+id("filterSub").onchange = render;
+id("filterFrom").onchange = render;
+id("filterTo").onchange = render;
+id("searchBox").oninput = render;
+id("clearBtn").onclick = function () {
+id("filterSub").value = "ALL";
+id("filterFrom").value = "";
+id("filterTo").value = "";
+id("searchBox").value = "";
 render();
 };
 render();
 })();
+
+
+
