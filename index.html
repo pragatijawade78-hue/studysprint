@@ -379,6 +379,9 @@ el("submitBtn").textContent = "Add Session";
 el("cancelBtn").style.display = "none";
 el("formErr").textContent = "";
 }
+try { render(); } catch (err) { el("alertsBox").textContent = "Error: " + err.message; }
+["saveGoalBtn","sessionForm","cancelBtn","filterSubject","filterFrom","filterTo","searchInput","clearFilterBtn"].forEach(function (id) { if (!el(id)) el("alertsBox").textContent += " [Missing: " + id + "]"; });
+
 el("saveGoalBtn").onclick = function () {
 var v = parseFloat(el("goalInput").value);
 if (!isFinite(v) || v <= 0 || v > 120) {
