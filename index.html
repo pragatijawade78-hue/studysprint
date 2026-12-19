@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -200,13 +201,19 @@
 
   <script>
     (function () {
-      var LOG_KEY = "studysprint_final_v4";
-      var GOAL_KEY = "studysprint_goal_v4";
+      var LOG_KEY = "studysprint_final_v5";
+      var GOAL_KEY = "studysprint_goal_v5";
 
-      function byId(id) { return document.getElementById(id); }
+      function byId(id) {
+        return document.getElementById(id);
 Use code with caution.
-function pad(n) { return n < 10 ? "0" + n : String(n); }
-function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+}
+function pad(n) {
+return n < 10 ? "0" + n : String(n);
+}
+function toISO(d) {
+return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
 function pastISO(days) {
 var d = new Date();
 d.setHours(0, 0, 0, 0);
@@ -214,9 +221,11 @@ d.setDate(d.getDate() - days);
 return toISO(d);
 }
 function parseDate(str) {
-var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
-if (!m) return null;
-var y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+var parts = str.split("-");
+var y = Number(parts.shift());
+var mo = Number(parts.shift());
+var day = Number(parts.shift());
 var d = new Date(y, mo - 1, day);
 if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
 return d;
@@ -228,7 +237,9 @@ var now = new Date();
 now.setHours(0, 0, 0, 0);
 return Math.round((now.getTime() - d.getTime()) / 86400000);
 }
-function round1(n) { return Math.round(n * 10) / 10; }
+function round1(n) {
+return Math.round(n * 10) / 10;
+}
 function makeNode(tag, cls, text) {
 var node = document.createElement(tag);
 if (cls) node.className = cls;
@@ -248,7 +259,9 @@ if (stored === null) {
 logs.push({ id: "seed1", date: pastISO(0), subject: "Maths", minutes: 90, confidence: 3 });
 logs.push({ id: "seed2", date: pastISO(1), subject: "English", minutes: 60, confidence: 4 });
 logs.push({ id: "seed3", date: pastISO(3), subject: "Science", minutes: 30, confidence: 2 });
+try {
 localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+} catch (e) {}
 }
 var goal = Number(localStorage.getItem(GOAL_KEY));
 if (!isFinite(goal) || goal <= 0) goal = 10;
@@ -261,11 +274,13 @@ localStorage.setItem(GOAL_KEY, String(goal));
 } catch (e) {}
 }
 function getStreak() {
-var map = new Map();
-logs.forEach(function (item) { map.set(item.date, true); });
+var seen = new Map();
+logs.forEach(function (item) {
+seen.set(item.date, true);
+});
 var count = 0;
 for (var i = 0; i < 365; i++) {
-if (map.has(pastISO(i))) count++;
+if (seen.has(pastISO(i))) count++;
 else if (i > 0) break;
 }
 return count;
@@ -276,7 +291,9 @@ var diff = daysAgo(x.date);
 return diff >= 0 && diff <= 6;
 });
 var totalMin = 0;
-week.forEach(function (x) { totalMin += Number(x.minutes); });
+week.forEach(function (x) {
+totalMin += Number(x.minutes);
+});
 var totalHrs = totalMin / 60;
 byId("kpiHours").textContent = round1(totalHrs) + " hrs";
 byId("kpiGoal").textContent = round1(goal) + " hrs";
@@ -293,9 +310,12 @@ if (!minConf.has(subj) || conf < minConf.get(subj)) minConf.set(subj, conf);
 var weakSubj = "—";
 var weakVal = 99;
 minConf.forEach(function (val, key) {
-if (val < weakVal) { weakVal = val; weakSubj = key; }
+if (val < weakVal) {
+weakVal = val;
+weakSubj = key;
+}
 });
-byId("kpiWeakest").textContent = weakVal < 99 ? (weakSubj + " (" + weakVal + "/5)") : "—";
+byId("kpiWeakest").textContent = weakVal < 99 ? weakSubj + " (" + weakVal + "/5)" : "—";
 var chart = byId("chartBox");
 chart.innerHTML = "";
 var subTotals = new Map();
@@ -303,20 +323,29 @@ week.forEach(function (x) {
 var subj = x.subject.trim();
 subTotals.set(subj, (subTotals.get(subj) || 0) + Number(x.minutes));
 });
-var chartRows = Array.from(subTotals.entries()).sort(function (a, b) { return b[1] - a[1]; });
+var chartRows = new Array();
+subTotals.forEach(function (mins, subj) {
+chartRows.push({ subject: subj, minutes: mins });
+});
+chartRows.sort(function (a, b) {
+return b.minutes - a.minutes;
+});
 if (chartRows.length === 0) {
 chart.appendChild(makeNode("div", "empty", "No study sessions in the last 7 days."));
 } else {
-var maxMins = chartRows[0][1];
+var maxMins = 0;
+chartRows.forEach(function (r) {
+if (r.minutes > maxMins) maxMins = r.minutes;
+});
 chartRows.forEach(function (entry) {
 var row = makeNode("div", "bar-row");
-row.appendChild(makeNode("strong", "", entry[0]));
+row.appendChild(makeNode("strong", "", entry.subject));
 var bg = makeNode("div", "bar-bg");
 var fill = makeNode("div", "bar-val");
-fill.style.width = Math.max(5, Math.round((entry[1] / maxMins) * 100)) + "%";
+fill.style.width = Math.max(5, Math.round((entry.minutes / maxMins) * 100)) + "%";
 bg.appendChild(fill);
 row.appendChild(bg);
-row.appendChild(makeNode("span", "", entry[1] + " min"));
+row.appendChild(makeNode("span", "", entry.minutes + " min"));
 chart.appendChild(row);
 });
 }
@@ -327,10 +356,11 @@ return x.subject.trim().toLowerCase() === "science";
 }).sort(function (a, b) {
 return b.date.localeCompare(a.date);
 });
-if (sci.length === 0) {
+var latestSci = sci.shift();
+if (!latestSci) {
 alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science yet. Time to revise it!"));
 } else {
-var gap = daysAgo(sci[0].date);
+var gap = daysAgo(latestSci.date);
 if (gap >= 2) {
 alerts.appendChild(makeNode("div", "alert", "You haven’t studied Science for " + gap + " days. Time to revise it!"));
 } else {
@@ -347,9 +377,11 @@ alerts.appendChild(makeNode("div", "alert ok", "Target reached! " + done + (done
 }
 var sel = byId("filterSubject");
 var prev = sel.value || "ALL";
-var uniqSet = new Set();
-logs.forEach(function (x) { uniqSet.add(x.subject.trim()); });
-var uniq = Array.from(uniqSet).sort();
+var uniqMap = new Map();
+logs.forEach(function (x) {
+uniqMap.set(x.subject.trim(), true);
+});
+var uniq = Array.from(uniqMap.keys()).sort();
 sel.innerHTML = "";
 var allOpt = makeNode("option", "", "All Subjects");
 allOpt.value = "ALL";
@@ -359,7 +391,7 @@ var opt = makeNode("option", "", s);
 opt.value = s;
 sel.appendChild(opt);
 });
-sel.value = uniqSet.has(prev) ? prev : "ALL";
+sel.value = uniqMap.has(prev) ? prev : "ALL";
 var fSub = sel.value;
 var fFrom = byId("filterFrom").value;
 var fTo = byId("filterTo").value;
@@ -402,7 +434,9 @@ byId("formErr").textContent = "";
 var db = makeNode("button", "btn-del", "Delete");
 db.type = "button";
 db.onclick = function () {
-logs = logs.filter(function (z) { return z.id !== item.id; });
+logs = logs.filter(function (z) {
+return z.id !== item.id;
+});
 persist();
 render();
 };
@@ -472,4 +506,3 @@ render();
 };
 render();
 })();
-
